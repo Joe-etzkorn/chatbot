@@ -25,6 +25,13 @@ CODE_SPEED_FACTOR = 0.8
 CHARS_PER_WORD = 5
 
 
+class TimingMode(Enum):
+    """Exactly one is active: a speed preset or a total duration."""
+
+    SPEED = "speed"
+    TOTAL_TIME = "total_time"
+
+
 class SpeedPreset(Enum):
     LOW = "low"
     NORMAL = "normal"
