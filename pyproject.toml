@@ -1,0 +1,37 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # import sorting
+    "N",    # naming
+    "B",    # bugbear
+    "UP",   # pyupgrade
+    "SIM",  # simplify
+    "C4",   # comprehensions
+    "PIE",  # misc lints
+    "PT",   # pytest style
+    "RET",  # return statements
+    "RUF",  # ruff-specific
+    "BLE",  # blind except
+    "T20",  # print statements
+    "ERA",  # commented-out code
+]
+
+[tool.mypy]
+python_version = "3.11"
+platform = "win32"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["customtkinter", "customtkinter.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
