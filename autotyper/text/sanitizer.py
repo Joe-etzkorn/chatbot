@@ -332,22 +332,34 @@ def _ascii_fold(char: str, can_type: CanType) -> str:
 
 
 def _line_findings(text: str, locate: _Locator) -> list[Finding]:
-    """Trailing whitespace and mixed-indentation findings, line by line."""
+    """Trailing whitespace and mixed indentation, line by line.
+
+    Indentation is mixed when one line holds both tabs and spaces, or when a
+    line starts with the file's less common indent character (tabs on a tie).
+    """
+    lines = text.split("\n")
+    indents = [
+        line[: len(line) - len(line.lstrip(" \t"))] if line.strip() else "" for line in lines
+    ]
+    pure = [indent for indent in indents if indent and not (" " in indent and "\t" in indent)]
+    tab_lines = sum(1 for indent in pure if indent[0] == "\t")
+    space_lines = len(pure) - tab_lines
+    odd_start = None
+    if tab_lines and space_lines:
+        odd_start = " " if space_lines < tab_lines else "\t"
+
     findings: list[Finding] = []
     start = 0
-    for line in text.split("\n"):
+    for line, indent in zip(lines, indents, strict=True):
         end = start + len(line)
         content = line.rstrip(" \t")
         if len(content) < len(line):
             findings.append(
                 locate.finding(Category.TRAILING_WHITESPACE, start + len(content), end, "")
             )
-        if content:
-            indent = line[: len(line) - len(line.lstrip(" \t"))]
-            if " " in indent and "\t" in indent:
-                findings.append(
-                    locate.finding(Category.MIXED_INDENT, start, start + len(indent), None)
-                )
+        mixed_here = " " in indent and "\t" in indent
+        if indent and (mixed_here or indent[0] == odd_start):
+            findings.append(locate.finding(Category.MIXED_INDENT, start, start + len(indent), None))
         start = end + 1
     return findings
 

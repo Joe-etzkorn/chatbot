@@ -180,3 +180,19 @@ def test_resolve_blocking_leaves_typeable_findings_alone() -> None:
     result = resolve_blocking(text, code=True, can_type=lambda c: True, replace=True)
     assert result.text == text
     assert not result.changes
+
+
+def test_lines_indented_against_the_file_style_are_mixed() -> None:
+    text = "def total(items):\n    result = 0\n\tresult += 1\n    return result\n"
+    mixed = scan(text, code=True).of(Category.MIXED_INDENT)
+    assert [(f.line, f.text) for f in mixed] == [(3, "\t")]
+
+    tabs_win = "a:\n\tb\n\tc\n    d\n"
+    assert [f.line for f in scan(tabs_win, code=True).of(Category.MIXED_INDENT)] == [4]
+
+    tie = "a:\n\tb\n    c\n"
+    assert [f.line for f in scan(tie, code=True).of(Category.MIXED_INDENT)] == [2]
+
+    consistent = "a:\n\tb\n\t\tc\n"
+    assert not scan(consistent, code=True).of(Category.MIXED_INDENT)
+    assert not scan(text, code=False).of(Category.MIXED_INDENT)
