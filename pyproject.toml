@@ -31,6 +31,11 @@ strict = true
 module = ["customtkinter", "customtkinter.*"]
 ignore_missing_imports = true
 
+# CustomTkinter ships without type information, so its widgets are `Any`.
+[[tool.mypy.overrides]]
+module = ["autotyper.ui.*", "app"]
+disallow_subclassing_any = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from pathlib import Path
 
 from autotyper.engine.clock import VirtualClock
 from autotyper.engine.focus import WindowInfo
@@ -130,3 +131,15 @@ class AutoResumeControls(Controls):
             self._desktop.window = TARGET
         self.request_resume()
         return super().wait_for_resume()
+
+
+class FakePlayer:
+    def __init__(self) -> None:
+        self.played: list[tuple[str, bool]] = []
+        self.silenced = 0
+
+    def play(self, path: Path, *, loop: bool) -> None:
+        self.played.append((path.name, loop))
+
+    def silence(self) -> None:
+        self.silenced += 1

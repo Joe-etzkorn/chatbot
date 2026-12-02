@@ -12,18 +12,7 @@ from autotyper.alarm import (
     write_wav,
 )
 from autotyper.system import HOTKEY_END, HOTKEY_TOGGLE, HotkeyWatcher, NullSystem
-
-
-class FakePlayer:
-    def __init__(self) -> None:
-        self.played: list[tuple[str, bool]] = []
-        self.silenced = 0
-
-    def play(self, path: Path, *, loop: bool) -> None:
-        self.played.append((path.name, loop))
-
-    def silence(self) -> None:
-        self.silenced += 1
+from tests.fakes import FakePlayer
 
 
 def wait_until(condition: Callable[[], bool], timeout: float = 2.0) -> None:
