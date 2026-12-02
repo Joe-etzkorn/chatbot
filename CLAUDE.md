@@ -30,6 +30,7 @@ autotyper/
   engine/humanizer.py   timing and typo model
   engine/pacing.py      speed presets and total-time controller
   engine/code_mode.py   newlines, indentation and editor compensation
+  engine/session.py     typing session: focus lock, Stop/Resume, typos and pacing
   text/sanitizer.py     hidden-character detection and cleaning
   storage/history.py    SQLite history
   storage/settings.py   settings.json

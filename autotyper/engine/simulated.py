@@ -2,8 +2,9 @@
 
 It understands a US keyboard layout and can imitate the editor features that
 break code typing: auto-indent, auto-closed brackets and quotes with
-overtyping, smart Home, Tab inserting spaces, and an autocomplete popup that
-Enter or Tab accepts.
+overtyping, smart Home, Tab inserting spaces, an autocomplete popup that Enter
+or Tab accepts, and inline ghost-text suggestions on blank lines that Tab
+accepts.
 """
 
 from __future__ import annotations
@@ -83,6 +84,7 @@ class EditorBehavior:
     autocomplete: bool = False
     tab_inserts_spaces: bool = False
     tab_size: int = 4
+    inline_suggestions: bool = False
 
 
 PLAIN_EDITOR = EditorBehavior()
@@ -111,6 +113,7 @@ class SimulatedEditor:
         self._anchor: int | None = None
         self._held: set[int] = set()
         self._suggesting = False
+        self._ghost = False
 
     @property
     def held(self) -> frozenset[int]:
@@ -125,25 +128,36 @@ class SimulatedEditor:
     def chord_for(self, char: str) -> Chord | None:
         return US_LAYOUT.get(char)
 
+    @property
+    def ghost_visible(self) -> bool:
+        """True while an inline suggestion is shown."""
+        return self._ghost
+
     def key_down(self, vk: int) -> None:
         if vk in self._held:
             raise KeyProtocolError(f"Key 0x{vk:02X} pressed twice without a release.")
         self._held.add(vk)
         self.key_downs += 1
         if vk not in MODIFIER_KEYS:
-            self._apply(vk)
+            ghost = self._ghost
+            self._ghost = False
+            self._apply(vk, ghost=ghost)
+            if vk in (VK_RETURN, VK_TAB, VK_BACK, VK_DELETE):
+                self._offer_ghost()
 
     def key_up(self, vk: int) -> None:
         if vk not in self._held:
             raise KeyProtocolError(f"Key 0x{vk:02X} released without a press.")
         self._held.discard(vk)
 
-    def _apply(self, vk: int) -> None:
+    def _apply(self, vk: int, *, ghost: bool) -> None:
         shift = VK_SHIFT in self._held
         if VK_CONTROL in self._held or VK_MENU in self._held:
             self._apply_shortcut(vk, shift=shift)
         elif vk == VK_RETURN:
             self._enter()
+        elif vk == VK_TAB and ghost:
+            self._insert(COMPLETION)
         elif vk == VK_TAB:
             self._tab()
         elif vk == VK_BACK:
@@ -151,7 +165,9 @@ class SimulatedEditor:
         elif vk == VK_DELETE:
             self._delete()
         elif vk == VK_ESCAPE:
+            # Like VS Code: close the popup and collapse any selection to the cursor.
             self._suggesting = False
+            self._anchor = None
         elif vk == VK_HOME:
             self._home(select=shift)
         elif vk == VK_END:
@@ -206,6 +222,14 @@ class SimulatedEditor:
         self.cursor = position
         if self._anchor == self.cursor:
             self._anchor = None
+
+    def _offer_ghost(self) -> None:
+        """After an edit, suggest code when the cursor ends a whitespace-only line."""
+        if not self.behavior.inline_suggestions or self._anchor is not None:
+            return
+        at_line_end = self.cursor == self._line_end()
+        blank = not self.text[self._line_start() : self.cursor].strip(" \t")
+        self._ghost = at_line_end and blank
 
     def _accept_suggestion(self) -> bool:
         if not (self.behavior.autocomplete and self._suggesting):
