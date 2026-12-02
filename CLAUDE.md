@@ -32,6 +32,7 @@ autotyper/
   engine/code_mode.py   newlines, indentation and editor compensation
   engine/session.py     typing session: focus lock, Stop/Resume, typos and pacing
   text/sanitizer.py     hidden-character detection and cleaning
+  runner.py             run planning and the worker-thread run controller
   storage/history.py    SQLite history
   storage/settings.py   settings.json
   alarm.py              local alarm sound
