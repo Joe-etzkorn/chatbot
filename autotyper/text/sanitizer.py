@@ -256,6 +256,30 @@ def clean(
     return CleanResult(text, changes)
 
 
+def resolve_blocking(text: str, *, code: bool, can_type: CanType, replace: bool) -> CleanResult:
+    """Remove every character that blocks Start, or replace it with typeable text.
+
+    With `replace`, a character takes its finding's own fix when that is
+    typeable (a normal space for a no-break space, "a" for a Cyrillic "a",
+    "e" for "e" with an accent) and is removed otherwise.
+    """
+    changes: Counter[Category] = Counter()
+    pieces: list[str] = []
+    last = 0
+    for finding in scan(text, code=code, can_type=can_type).findings:
+        if not finding.blocks:
+            continue
+        replacement = finding.replacement or ""
+        if not replace or not all(can_type(c) or c in "\n\t" for c in replacement):
+            replacement = ""
+        pieces.append(text[last : finding.start])
+        pieces.append(replacement)
+        last = finding.end
+        changes[finding.category] += 1
+    pieces.append(text[last:])
+    return CleanResult("".join(pieces), changes)
+
+
 def _classify(char: str) -> tuple[Category, str] | None:
     """Context-free classification of one character."""
     if char in "\n\t ":

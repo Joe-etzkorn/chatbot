@@ -3,6 +3,7 @@ from autotyper.text.sanitizer import (
     Finding,
     clean,
     default_fixes,
+    resolve_blocking,
     scan,
 )
 
@@ -151,3 +152,31 @@ def test_finding_descriptions_and_labels() -> None:
     assert Category.INVISIBLE.label
     trailing = only(scan("a   \n", code=True).findings)
     assert trailing.description == "3 characters"
+
+
+BLOCKED = "caf\u00e9 no\u00a0break p\u0430ypal \u4e2d \u201cq\u201d ok"
+
+
+def test_resolve_blocking_replaces_with_typeable_text() -> None:
+    result = resolve_blocking(BLOCKED, code=False, can_type=ascii_only, replace=True)
+    assert result.text == 'cafe no break paypal  "q" ok'
+    assert not scan(result.text, code=False, can_type=ascii_only).blocking
+    assert result.changes == {
+        Category.UNTYPEABLE: 2,
+        Category.UNUSUAL_SPACE: 1,
+        Category.LOOKALIKE: 1,
+        Category.TYPOGRAPHIC: 2,
+    }
+
+
+def test_resolve_blocking_can_remove_instead() -> None:
+    result = resolve_blocking(BLOCKED, code=False, can_type=ascii_only, replace=False)
+    assert result.text == "caf nobreak pypal  q ok"
+    assert not scan(result.text, code=False, can_type=ascii_only).blocking
+
+
+def test_resolve_blocking_leaves_typeable_findings_alone() -> None:
+    text = "a\u200bb   \n"
+    result = resolve_blocking(text, code=True, can_type=lambda c: True, replace=True)
+    assert result.text == text
+    assert not result.changes
