@@ -35,10 +35,11 @@ autotyper/
   storage/history.py    SQLite history
   storage/settings.py   settings.json
   alarm.py              local alarm sound
+  system.py             keep awake, focus-free pill, notifications and F9/F10 hotkeys
 tests/
 ```
 
-Windows-only calls (`user32`, `kernel32`, `winsound`, `msvcrt`) stay inside `engine/keyboard.py`, `engine/focus.py` and `alarm.py`, so the rest of the code imports and tests on any OS.
+Windows-only calls (`user32`, `kernel32`, `shell32`, `winsound`, `msvcrt`) stay inside `engine/keyboard.py`, `engine/focus.py`, `alarm.py` and `system.py`, so the rest of the code imports and tests on any OS.
 
 Build in small steps: engine and tests first, UI after.
 
