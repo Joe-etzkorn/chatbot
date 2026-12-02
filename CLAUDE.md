@@ -25,6 +25,8 @@ autotyper/
   ui/                   tabs, dialogs, progress pill
   engine/keyboard.py    Win32 scan-code key sending, behind an interface
   engine/focus.py       target-window focus lock, behind an interface
+  engine/clock.py       real and virtual clocks
+  engine/simulated.py   SimulatedEditor used by tests to verify typed output
   engine/humanizer.py   timing and typo model
   engine/pacing.py      speed presets and total-time controller
   engine/code_mode.py   newlines, indentation and editor compensation
